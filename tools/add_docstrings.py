@@ -49,6 +49,15 @@ ID_RETURNING_METHODS = frozenset({"insert", "create"})
 
 #: Описания общих для всех методов параметров.
 COMMON_PARAMS = {
+    "cluster_key": "Путь к приватному ключу администратора кластера.",
+    "cluster_key_pwd": "Пароль приватного ключа администратора кластера.",
+    "agent_key": "Путь к приватному ключу администратора агента.",
+    "agent_key_pwd": "Пароль приватного ключа администратора агента.",
+    "public_key": "Публичный ключ регистрируемого администратора.",
+    "password_auth_from_localhost_only": "Разрешать вход по паролю только с локального компьютера.",
+    "restart_schedule": "Расписание перезапуска кластера.",
+    "speech_to_text_model_directory": "Каталог моделей распознавания речи в старых версиях RAC.",
+    "full": "Явно применить требования полностью. Несовместимо с partial=True.",
     "cluster": "Идентификатор (UUID) кластера.",
     "cluster_user": "Имя администратора кластера.",
     "cluster_pwd": "Пароль администратора кластера.",
@@ -103,7 +112,7 @@ DOCSTRINGS: dict[str, dict] = {
                 {
                     "name": "Имя администратора.",
                     "pwd": "Пароль администратора.",
-                    "auth": "Способ аутентификации: ``pwd`` (пароль) или ``os`` (пользователь ОС).",
+                    "auth": "Способы аутентификации через запятую (pwd, os, public-key при поддержке RAC).",
                     "descr": "Произвольное описание.",
                     "os_user": "Имя пользователя операционной системы при ``auth=\"os\"``.",
                 },
@@ -264,7 +273,7 @@ DOCSTRINGS: dict[str, dict] = {
                     "cluster": "Идентификатор (UUID) кластера.",
                     "name": "Имя администратора.",
                     "pwd": "Пароль администратора.",
-                    "auth": "Способ аутентификации: ``pwd`` (пароль) или ``os`` (пользователь ОС).",
+                    "auth": "Способы аутентификации через запятую (pwd, os, public-key при поддержке RAC).",
                     "descr": "Произвольное описание.",
                     "os_user": "Имя пользователя операционной системы при ``auth=\"os\"``.",
                 },
@@ -600,6 +609,11 @@ DOCSTRINGS: dict[str, dict] = {
     },
     "process": {
         "Process": {
+            "turn_off": (
+                "Выключает рабочий процесс кластера.",
+                {"process": "Идентификатор рабочего процесса."},
+                RETURNS_NONE,
+            ),
             "info": (
                 "Возвращает сведения о рабочем процессе.",
                 {
@@ -1383,7 +1397,7 @@ def _handle(
         return
 
     summary, params, returns = methods[node.name]
-    signature_params = [a.arg for a in node.args.args if a.arg != "session"]
+    signature_params = [a.arg for a in (*node.args.args, *node.args.kwonlyargs) if a.arg != "session"]
     described: dict[str, str] = {}
     for name in signature_params:
         if name in params:

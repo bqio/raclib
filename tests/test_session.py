@@ -352,7 +352,10 @@ class RealSubprocessTestCase(unittest.TestCase):
 
 class SessionOptionsTestCase(unittest.IsolatedAsyncioTestCase):
     async def test_both_sessions_mask_secrets_without_changing_arguments(self) -> None:
-        flags = ["agent-pwd", "cluster-pwd", "infobase-pwd", "db-pwd", "pwd", "permission-code"]
+        flags = [
+            "agent-pwd", "cluster-pwd", "infobase-pwd", "db-pwd", "pwd", "permission-code",
+            "agent-key-pwd", "cluster-key-pwd",
+        ]
         command = Command(*(Arg(f"private {i}=x", f"--{flag}={{}}") for i, flag in enumerate(flags)))
         result = CommandResult(0, 'name : "00123"\ndescr : private 0=x\npwd : hidden', "")
         client = raclib.Client(sys.executable)

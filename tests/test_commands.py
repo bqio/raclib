@@ -12,6 +12,7 @@ from raclib.cmd.command import Arg, Command, Flag
 from raclib.cmd.infobase import Infobase
 from raclib.cmd.process import Process
 from raclib.cmd.rule import Rule
+from raclib.cmd.server import Server
 from raclib.cmd.session import UserSession
 
 
@@ -180,6 +181,57 @@ class CommandIntegrationTestCase(unittest.TestCase):
     def test_agent_version(self) -> None:
         session = RecordingSession("version : 8.3.24.1548\n")
         self.assertEqual(Agent.version(session), "version : 8.3.24.1548")
+
+
+class ExpandedCommandsTestCase(unittest.TestCase):
+    def test_turn_off(self):
+        session = RecordingSession()
+        Process.turn_off(session, "c", "p", cluster_key="key file", cluster_key_pwd="pwd")
+        self.assertEqual(session.calls, [[
+            "process", "--cluster=c", "--cluster-key=key file", "--cluster-key-pwd=pwd",
+            "turn-off", "--process=p",
+        ]])
+
+    def test_legacy_parameters(self):
+        session = RecordingSession()
+        Server.update(session, "c", "s", speech_to_text_model_directory="speech models")
+        self.assertIn("--speech-to-text-model-directory=speech models", session.calls[0])
+        Cluster.Admin.register(session, "c", "n", agent_user="u", agent_pwd="p")
+        self.assertEqual(session.calls[1][-2:], ["--agent-user=u", "--agent-pwd=p"])
+
+    def test_agent_and_admin_keys(self):
+        session = RecordingSession()
+        Agent.version(session, agent_user="u", agent_pwd="p", agent_key="path", agent_key_pwd="pw")
+        self.assertEqual(session.calls[0], [
+            "agent", "--agent-user=u", "--agent-pwd=p", "--agent-key=path",
+            "--agent-key-pwd=pw", "version",
+        ])
+        for register, args, local, value in (
+            (Agent.Admin.register, ("user",), True, "yes"),
+            (Cluster.Admin.register, ("cluster", "user"), False, "no"),
+        ):
+            register(session, *args, auth="pwd,public-key", public_key="key",
+                     password_auth_from_localhost_only=local)
+            self.assertIn("--auth=pwd,public-key", session.calls[-1])
+            self.assertIn("--public-key=key", session.calls[-1])
+            self.assertIn(f"--password-auth-from-localhost-only={value}", session.calls[-1])
+
+    def test_schedule(self):
+        session = RecordingSession("cluster : c")
+        Cluster.insert(session, "host", 1541, restart_schedule="schedule")
+        Cluster.update(session, "c", restart_schedule="schedule")
+        for args in session.calls:
+            self.assertIn("--restart-schedule=schedule", args)
+
+    def test_explicit_full(self):
+        session = RecordingSession()
+        Rule.apply(session, "c")
+        Rule.apply(session, "c", full=True)
+        self.assertEqual(session.calls[0], ["rule", "--cluster=c", "apply"])
+        self.assertEqual(session.calls[1], [*session.calls[0], "--full"])
+        with self.assertRaises(ValueError):
+            Rule.apply(session, "c", partial=True, full=True)
+        self.assertEqual(len(session.calls), 2)
 
 
 class ErrorsFromFakeSessionTestCase(unittest.TestCase):

@@ -22,6 +22,9 @@ class AsyncCluster:
             cluster: str,
             cluster_user: str | None = None,
             cluster_pwd: str | None = None,
+            *,
+            cluster_key: str | None = None,
+            cluster_key_pwd: str | None = None,
         ) -> list[RacRecord]:
             """Возвращает список администраторов кластера.
 
@@ -29,6 +32,8 @@ class AsyncCluster:
                 cluster: Идентификатор (UUID) кластера.
                 cluster_user: Имя администратора кластера.
                 cluster_pwd: Пароль администратора кластера.
+                cluster_key: Путь к приватному ключу администратора кластера.
+                cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
             Returns:
                 list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -44,6 +49,8 @@ class AsyncCluster:
                     Arg(cluster, "--cluster={}"),
                     Arg(cluster_user, "--cluster-user={}"),
                     Arg(cluster_pwd, "--cluster-pwd={}"),
+                    Arg(cluster_key, "--cluster-key={}"),
+                    Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                     Arg("list"),
                 )
             )).to_list()
@@ -59,6 +66,13 @@ class AsyncCluster:
             os_user: str | None = None,
             cluster_user: str | None = None,
             cluster_pwd: str | None = None,
+            *,
+            cluster_key: str | None = None,
+            cluster_key_pwd: str | None = None,
+            public_key: str | None = None,
+            password_auth_from_localhost_only: bool | None = None,
+            agent_user: str | None = None,
+            agent_pwd: str | None = None,
         ) -> None:
             """Регистрирует администратора кластера.
 
@@ -66,11 +80,17 @@ class AsyncCluster:
                 cluster: Идентификатор (UUID) кластера.
                 name: Имя администратора.
                 pwd: Пароль администратора.
-                auth: Способ аутентификации: ``pwd`` (пароль) или ``os`` (пользователь ОС).
+                auth: Способы аутентификации через запятую (pwd, os, public-key при поддержке RAC).
                 descr: Произвольное описание.
                 os_user: Имя пользователя операционной системы при ``auth="os"``.
                 cluster_user: Имя администратора кластера.
                 cluster_pwd: Пароль администратора кластера.
+                cluster_key: Путь к приватному ключу администратора кластера.
+                cluster_key_pwd: Пароль приватного ключа администратора кластера.
+                public_key: Публичный ключ регистрируемого администратора.
+                password_auth_from_localhost_only: Разрешать вход по паролю только с локального компьютера.
+                agent_user: Имя администратора агента кластера.
+                agent_pwd: Пароль администратора агента кластера.
 
             Returns:
                 None
@@ -86,12 +106,18 @@ class AsyncCluster:
                     Arg(cluster, "--cluster={}"),
                     Arg(cluster_user, "--cluster-user={}"),
                     Arg(cluster_pwd, "--cluster-pwd={}"),
+                    Arg(cluster_key, "--cluster-key={}"),
+                    Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                     Arg("register"),
                     Arg(name, "--name={}"),
                     Arg(pwd, "--pwd={}"),
                     Arg(descr, "--descr={}"),
                     Arg(auth, "--auth={}"),
                     Arg(os_user, "--os-user={}"),
+                    Arg(public_key, "--public-key={}"),
+                    Arg(b2yn(password_auth_from_localhost_only), "--password-auth-from-localhost-only={}"),
+                    Arg(agent_user, "--agent-user={}"),
+                    Arg(agent_pwd, "--agent-pwd={}"),
                 )
             )
 
@@ -102,6 +128,9 @@ class AsyncCluster:
             name: str,
             cluster_user: str | None = None,
             cluster_pwd: str | None = None,
+            *,
+            cluster_key: str | None = None,
+            cluster_key_pwd: str | None = None,
         ) -> None:
             """Удаляет администратора кластера.
 
@@ -112,6 +141,8 @@ class AsyncCluster:
                 name: Имя администратора.
                 cluster_user: Имя администратора кластера.
                 cluster_pwd: Пароль администратора кластера.
+                cluster_key: Путь к приватному ключу администратора кластера.
+                cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
             Returns:
                 None
@@ -127,6 +158,8 @@ class AsyncCluster:
                     Arg(cluster, "--cluster={}"),
                     Arg(cluster_user, "--cluster-user={}"),
                     Arg(cluster_pwd, "--cluster-pwd={}"),
+                    Arg(cluster_key, "--cluster-key={}"),
+                    Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                     Arg("remove"),
                     Arg(name, "--name={}"),
                 ),
@@ -193,6 +226,10 @@ class AsyncCluster:
         ping_timeout: int | None = 0,
         agent_user: str | None = None,
         agent_pwd: str | None = None,
+        *,
+        agent_key: str | None = None,
+        agent_key_pwd: str | None = None,
+        restart_schedule: str | None = None,
     ) -> str:
         """Создаёт кластер и возвращает его идентификатор.
 
@@ -217,6 +254,9 @@ class AsyncCluster:
             ping_timeout: Таймаут проверки связи с рабочими процессами в миллисекундах; 0 — автоматически.
             agent_user: Имя администратора агента кластера.
             agent_pwd: Пароль администратора агента кластера.
+            agent_key: Путь к приватному ключу администратора агента.
+            agent_key_pwd: Пароль приватного ключа администратора агента.
+            restart_schedule: Расписание перезапуска кластера.
 
         Returns:
             str: идентификатор (UUID) созданного кластера.
@@ -250,8 +290,11 @@ class AsyncCluster:
                 ),
                 Arg(ping_period, "--ping-period={}"),
                 Arg(ping_timeout, "--ping-timeout={}"),
+                Arg(restart_schedule, "--restart-schedule={}"),
                 Arg(agent_user, "--agent-user={}"),
                 Arg(agent_pwd, "--agent-pwd={}"),
+                Arg(agent_key, "--agent-key={}"),
+                Arg(agent_key_pwd, "--agent-key-pwd={}"),
             )
         )).to_dict()
         return str(cluster["cluster"])
@@ -276,6 +319,10 @@ class AsyncCluster:
         ping_timeout: int | None = None,
         agent_user: str | None = None,
         agent_pwd: str | None = None,
+        *,
+        agent_key: str | None = None,
+        agent_key_pwd: str | None = None,
+        restart_schedule: str | None = None,
     ) -> None:
         """Изменяет параметры кластера.
 
@@ -299,6 +346,9 @@ class AsyncCluster:
             ping_timeout: Таймаут проверки связи с рабочими процессами в миллисекундах.
             agent_user: Имя администратора агента кластера.
             agent_pwd: Пароль администратора агента кластера.
+            agent_key: Путь к приватному ключу администратора агента.
+            agent_key_pwd: Пароль приватного ключа администратора агента.
+            restart_schedule: Расписание перезапуска кластера.
 
         Returns:
             None
@@ -331,8 +381,11 @@ class AsyncCluster:
                 ),
                 Arg(ping_period, "--ping-period={}"),
                 Arg(ping_timeout, "--ping-timeout={}"),
+                Arg(restart_schedule, "--restart-schedule={}"),
                 Arg(agent_user, "--agent-user={}"),
                 Arg(agent_pwd, "--agent-pwd={}"),
+                Arg(agent_key, "--agent-key={}"),
+                Arg(agent_key_pwd, "--agent-key-pwd={}"),
             )
         )
 
@@ -342,6 +395,9 @@ class AsyncCluster:
         cluster: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Удаляет кластер со всеми рабочими серверами и информационными базами.
 
@@ -351,6 +407,8 @@ class AsyncCluster:
             cluster: Идентификатор (UUID) кластера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -366,5 +424,7 @@ class AsyncCluster:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
             )
         )

@@ -19,6 +19,9 @@ class Profile:
         cluster: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> list[RacRecord]:
         """Возвращает список профилей безопасности кластера.
 
@@ -26,6 +29,8 @@ class Profile:
             cluster: Идентификатор (UUID) кластера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -40,6 +45,8 @@ class Profile:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("list"),
             )
         ).to_list()
@@ -62,6 +69,9 @@ class Profile:
         modules_not_available_for_extension: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Создаёт или изменяет профиль безопасности.
 
@@ -83,6 +93,8 @@ class Profile:
             modules_not_available_for_extension: Модули, расширение которых запрещено.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -97,6 +109,8 @@ class Profile:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("update"),
                 Arg(name, "--name={}"),
                 Arg(descr, "--descr={}"),
@@ -129,6 +143,9 @@ class Profile:
         name: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Удаляет профиль безопасности.
 
@@ -137,6 +154,8 @@ class Profile:
             name: Имя профиля безопасности.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -151,6 +170,8 @@ class Profile:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("remove"),
                 Arg(name, "--name={}"),
             )
@@ -170,6 +191,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> list[RacRecord]:
                 """Возвращает список каталогов, доступ к которым описан в профиле.
 
@@ -179,6 +203,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -193,6 +219,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("directory"),
@@ -214,6 +242,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Добавляет или изменяет правило доступа к каталогу.
 
@@ -230,6 +261,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -244,6 +277,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("directory"),
@@ -266,6 +301,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Удаляет правило доступа к каталогу.
 
@@ -276,6 +314,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -290,6 +330,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("directory"),
@@ -310,6 +352,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> list[RacRecord]:
                 """Возвращает список COM-объектов, доступ к которым описан в профиле.
 
@@ -319,6 +364,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -333,6 +380,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("com"),
@@ -354,6 +403,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Добавляет или изменяет правило доступа к COM-объекту.
 
@@ -368,6 +420,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -382,6 +436,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("com"),
@@ -404,6 +460,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Удаляет правило доступа к COM-объекту.
 
@@ -414,6 +473,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -428,6 +489,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("com"),
@@ -448,6 +511,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> list[RacRecord]:
                 """Возвращает список внешних компонент, доступных в профиле.
 
@@ -457,6 +523,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -471,6 +539,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("addin"),
@@ -490,6 +560,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Добавляет или изменяет правило доступа к внешней компоненте.
 
@@ -502,6 +575,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -516,6 +591,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("addin"),
@@ -536,6 +613,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Удаляет правило доступа к внешней компоненте.
 
@@ -546,6 +626,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -560,6 +642,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("addin"),
@@ -580,6 +664,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> list[RacRecord]:
                 """Возвращает список модулей, доступ к которым описан в профиле.
 
@@ -589,6 +676,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -603,6 +692,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("module"),
@@ -622,6 +713,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Добавляет или изменяет правило доступа к модулю.
 
@@ -634,6 +728,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -648,6 +744,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("module"),
@@ -668,6 +766,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Удаляет правило доступа к модулю.
 
@@ -678,6 +779,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -692,6 +795,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("module"),
@@ -712,6 +817,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> list[RacRecord]:
                 """Возвращает список приложений, доступ к которым описан в профиле.
 
@@ -721,6 +829,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -735,6 +845,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("app"),
@@ -754,6 +866,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Добавляет или изменяет правило доступа к приложению.
 
@@ -766,6 +881,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -780,6 +897,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("app"),
@@ -800,6 +919,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Удаляет правило доступа к приложению.
 
@@ -810,6 +932,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -824,6 +948,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("app"),
@@ -844,6 +970,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> list[RacRecord]:
                 """Возвращает список интернет-ресурсов, доступных в профиле.
 
@@ -853,6 +982,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -867,6 +998,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("inet"),
@@ -888,6 +1021,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Добавляет или изменяет правило доступа к интернет-ресурсу.
 
@@ -902,6 +1038,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -916,6 +1054,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("inet"),
@@ -938,6 +1078,9 @@ class Profile:
                 access: str = "list",
                 cluster_user: str | None = None,
                 cluster_pwd: str | None = None,
+                *,
+                cluster_key: str | None = None,
+                cluster_key_pwd: str | None = None,
             ) -> None:
                 """Удаляет правило доступа к интернет-ресурсу.
 
@@ -948,6 +1091,8 @@ class Profile:
                     access: Вид доступа: ``read`` или ``write``.
                     cluster_user: Имя администратора кластера.
                     cluster_pwd: Пароль администратора кластера.
+                    cluster_key: Путь к приватному ключу администратора кластера.
+                    cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
                 Returns:
                     None
@@ -962,6 +1107,8 @@ class Profile:
                         Arg(cluster, "--cluster={}"),
                         Arg(cluster_user, "--cluster-user={}"),
                         Arg(cluster_pwd, "--cluster-pwd={}"),
+                        Arg(cluster_key, "--cluster-key={}"),
+                        Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                         Arg("acl"),
                         Arg(name, "--name={}"),
                         Arg("inet"),

@@ -18,6 +18,9 @@ class AsyncService:
         cluster: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> list[RacRecord]:
         """Возвращает список служб, зарегистрированных в кластере.
 
@@ -25,6 +28,8 @@ class AsyncService:
             cluster: Идентификатор (UUID) кластера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -39,6 +44,8 @@ class AsyncService:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("list"),
             )
         )).to_list()

@@ -20,6 +20,9 @@ class Server:
         server: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> RacRecord:
         """Возвращает параметры рабочего сервера.
 
@@ -28,6 +31,8 @@ class Server:
             server: Идентификатор (UUID) рабочего сервера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             dict[str, str | int]: одна запись RAC. Ключи соответствуют полям вывода, дефисы заменены на подчёркивания, числовые значения приведены к ``int``.
@@ -42,6 +47,8 @@ class Server:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("info"),
                 Arg(server, "--server={}"),
             )
@@ -53,6 +60,9 @@ class Server:
         cluster: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> list[RacRecord]:
         """Возвращает список рабочих серверов кластера.
 
@@ -60,6 +70,8 @@ class Server:
             cluster: Идентификатор (UUID) кластера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -74,6 +86,8 @@ class Server:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("list"),
             )
         ).to_list()
@@ -102,6 +116,10 @@ class Server:
         add_prohibiting_assignment_rule: bool | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
+        speech_to_text_model_directory: str | None = None,
     ) -> str:
         """Регистрирует рабочий сервер в кластере и возвращает его идентификатор.
 
@@ -129,6 +147,9 @@ class Server:
             add_prohibiting_assignment_rule: Добавить запрещающее требование размещения.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
+            speech_to_text_model_directory: Каталог моделей распознавания речи в старых версиях RAC.
 
         Returns:
             str: идентификатор (UUID) зарегистрированного рабочего сервера.
@@ -143,7 +164,10 @@ class Server:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("insert"),
+                Arg(speech_to_text_model_directory, "--speech-to-text-model-directory={}"),
                 Arg(agent_host, "--agent-host={}"),
                 Arg(agent_port, "--agent-port={}"),
                 Arg(str(port_range), "--port-range={}"),
@@ -201,6 +225,10 @@ class Server:
         restart_schedule: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
+        speech_to_text_model_directory: str | None = None,
     ) -> None:
         """Изменяет параметры рабочего сервера.
 
@@ -224,6 +252,9 @@ class Server:
             restart_schedule: Расписание перезапуска сервера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
+            speech_to_text_model_directory: Каталог моделей распознавания речи в старых версиях RAC.
 
         Returns:
             None
@@ -238,7 +269,10 @@ class Server:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("update"),
+                Arg(speech_to_text_model_directory, "--speech-to-text-model-directory={}"),
                 Arg(server, "--server={}"),
                 Arg(using, "--using={}"),
                 Arg(dedicate_managers, "--dedicate-managers={}"),
@@ -272,6 +306,9 @@ class Server:
         server: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Удаляет рабочий сервер из кластера.
 
@@ -282,6 +319,8 @@ class Server:
             server: Идентификатор (UUID) рабочего сервера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -296,6 +335,8 @@ class Server:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("remove"),
                 Arg(server, "--server={}"),
             )

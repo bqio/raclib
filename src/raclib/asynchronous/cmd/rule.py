@@ -19,6 +19,10 @@ class AsyncRule:
         partial: bool = False,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
+        full: bool = False,
     ) -> None:
         """Применяет требования размещения к кластеру.
 
@@ -27,6 +31,9 @@ class AsyncRule:
             partial: Применить частично, не дожидаясь полного перераспределения.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
+            full: Явно применить требования полностью. Несовместимо с partial=True.
 
         Returns:
             None
@@ -35,14 +42,19 @@ class AsyncRule:
         :raises raclib.errors.RACTimeoutError: RAC не ответил за ``timeout`` секунд, заданный в сессии.
         :raises raclib.errors.UnknownError: RAC вернул ошибку, которой нет в таблице соответствий ``raclib.errors``.
         """
+        if partial and full:
+            raise ValueError("Нельзя одновременно указать full и partial")
         return await session.async_call(
             Command(
                 Arg("rule"),
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("apply"),
                 Flag(partial, "--partial"),
+                Flag(full, "--full"),
             )
         )
 
@@ -54,6 +66,9 @@ class AsyncRule:
         rule: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> RacRecord:
         """Возвращает требование размещения информационных баз.
 
@@ -63,6 +78,8 @@ class AsyncRule:
             rule: Идентификатор требования размещения.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             dict[str, str | int]: одна запись RAC. Ключи соответствуют полям вывода, дефисы заменены на подчёркивания, числовые значения приведены к ``int``.
@@ -77,6 +94,8 @@ class AsyncRule:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("info"),
                 Arg(server, "--server={}"),
                 Arg(rule, "--rule={}"),
@@ -90,6 +109,9 @@ class AsyncRule:
         server: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> list[RacRecord]:
         """Возвращает список требований размещения рабочих серверов.
 
@@ -98,6 +120,8 @@ class AsyncRule:
             server: Идентификатор (UUID) рабочего сервера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -112,6 +136,8 @@ class AsyncRule:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("list"),
                 Arg(server, "--server={}"),
             )
@@ -130,6 +156,9 @@ class AsyncRule:
         priority: int | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> str:
         """Добавляет требование размещения и возвращает его идентификатор.
 
@@ -146,6 +175,8 @@ class AsyncRule:
             priority: Приоритет требования.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             str: идентификатор созданного требования размещения.
@@ -160,6 +191,8 @@ class AsyncRule:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("insert"),
                 Arg(server, "--server={}"),
                 Arg(position, "--position={}"),
@@ -186,6 +219,9 @@ class AsyncRule:
         priority: int | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Изменяет требование размещения.
 
@@ -201,6 +237,8 @@ class AsyncRule:
             priority: Приоритет требования.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -215,6 +253,8 @@ class AsyncRule:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("update"),
                 Arg(server, "--server={}"),
                 Arg(rule, "--rule={}"),
@@ -235,6 +275,9 @@ class AsyncRule:
         rule: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Удаляет требование размещения.
 
@@ -244,6 +287,8 @@ class AsyncRule:
             rule: Идентификатор требования размещения.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -258,6 +303,8 @@ class AsyncRule:
                 Arg(cluster, "--cluster={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("remove"),
                 Arg(server, "--server={}"),
                 Arg(rule, "--rule={}"),

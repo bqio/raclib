@@ -23,6 +23,9 @@ class BinaryDataStorage:
         infobase_pwd: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> RacRecord:
         """Возвращает сведения о двоичных данных информационной базы.
 
@@ -37,6 +40,8 @@ class BinaryDataStorage:
             infobase_pwd: Пароль пользователя информационной базы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             dict[str, str | int]: одна запись RAC. Ключи соответствуют полям вывода, дефисы заменены на подчёркивания, числовые значения приведены к ``int``.
@@ -52,6 +57,8 @@ class BinaryDataStorage:
                 Arg(infobase, "--infobase={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg(infobase_user, "--infobase-user={}"),
                 Arg(infobase_pwd, "--infobase-pwd={}"),
                 Arg("info"),
@@ -69,6 +76,9 @@ class BinaryDataStorage:
         infobase_pwd: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> list[RacRecord]:
         """Возвращает список хранилищ двоичных данных информационной базы.
 
@@ -79,6 +89,8 @@ class BinaryDataStorage:
             infobase_pwd: Пароль пользователя информационной базы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -94,6 +106,8 @@ class BinaryDataStorage:
                 Arg(infobase, "--infobase={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg(infobase_user, "--infobase-user={}"),
                 Arg(infobase_pwd, "--infobase-pwd={}"),
                 Arg("list"),
@@ -110,6 +124,9 @@ class BinaryDataStorage:
         infobase_pwd: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Создаёт полную резервную копию хранилища двоичных данных.
 
@@ -121,6 +138,8 @@ class BinaryDataStorage:
             infobase_pwd: Пароль пользователя информационной базы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -136,6 +155,8 @@ class BinaryDataStorage:
                 Arg(infobase, "--infobase={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg(infobase_user, "--infobase-user={}"),
                 Arg(infobase_pwd, "--infobase-pwd={}"),
                 Arg("create-full-backup"),
@@ -154,6 +175,9 @@ class BinaryDataStorage:
         infobase_pwd: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Создаёт differential-копию хранилища двоичных данных.
 
@@ -168,6 +192,8 @@ class BinaryDataStorage:
             infobase_pwd: Пароль пользователя информационной базы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -183,6 +209,8 @@ class BinaryDataStorage:
                 Arg(infobase, "--infobase={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg(infobase_user, "--infobase-user={}"),
                 Arg(infobase_pwd, "--infobase-pwd={}"),
                 Arg("create-diff-backup"),
@@ -201,6 +229,9 @@ class BinaryDataStorage:
         infobase_pwd: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Восстанавливает хранилище двоичных данных из полной резервной копии.
 
@@ -212,6 +243,8 @@ class BinaryDataStorage:
             infobase_pwd: Пароль пользователя информационной базы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -227,6 +260,8 @@ class BinaryDataStorage:
                 Arg(infobase, "--infobase={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg(infobase_user, "--infobase-user={}"),
                 Arg(infobase_pwd, "--infobase-pwd={}"),
                 Arg("load-full-backup"),
@@ -245,6 +280,9 @@ class BinaryDataStorage:
         infobase_pwd: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Восстанавливает хранилище из differential-копии поверх полной.
 
@@ -257,6 +295,8 @@ class BinaryDataStorage:
             infobase_pwd: Пароль пользователя информационной базы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -272,6 +312,8 @@ class BinaryDataStorage:
                 Arg(infobase, "--infobase={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg(infobase_user, "--infobase-user={}"),
                 Arg(infobase_pwd, "--infobase-pwd={}"),
                 Arg("load-diff-backup"),
@@ -292,6 +334,9 @@ class BinaryDataStorage:
         infobase_pwd: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Освобождает в хранилище место, занятое устаревшими версиями данных.
 
@@ -305,6 +350,8 @@ class BinaryDataStorage:
             infobase_pwd: Пароль пользователя информационной базы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -320,6 +367,8 @@ class BinaryDataStorage:
                 Arg(infobase, "--infobase={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg(infobase_user, "--infobase-user={}"),
                 Arg(infobase_pwd, "--infobase-pwd={}"),
                 Arg("clear-unused-space"),

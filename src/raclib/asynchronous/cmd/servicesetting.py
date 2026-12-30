@@ -20,6 +20,9 @@ class AsyncServiceSetting:
         setting: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> RacRecord:
         """Возвращает настройку службы на рабочем сервере.
 
@@ -29,6 +32,8 @@ class AsyncServiceSetting:
             setting: Идентификатор настройки службы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             dict[str, str | int]: одна запись RAC. Ключи соответствуют полям вывода, дефисы заменены на подчёркивания, числовые значения приведены к ``int``.
@@ -44,6 +49,8 @@ class AsyncServiceSetting:
                 Arg(server, "--server={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("info"),
                 Arg(setting, "--setting={}"),
             )
@@ -56,6 +63,9 @@ class AsyncServiceSetting:
         server: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> list[RacRecord]:
         """Возвращает список настроек служб рабочего сервера.
 
@@ -64,6 +74,8 @@ class AsyncServiceSetting:
             server: Идентификатор (UUID) рабочего сервера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -79,6 +91,8 @@ class AsyncServiceSetting:
                 Arg(server, "--server={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("list"),
             )
         )).to_list()
@@ -93,6 +107,9 @@ class AsyncServiceSetting:
         service_data_dir: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> str:
         """Добавляет настройку службы на рабочем сервере.
 
@@ -104,6 +121,8 @@ class AsyncServiceSetting:
             service_data_dir: Каталог данных службы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -119,6 +138,8 @@ class AsyncServiceSetting:
                 Arg(server, "--server={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("insert"),
                 Arg(service_name, "--service-name={}"),
                 Arg(infobase_name, "--infobase-name={}"),
@@ -135,6 +156,9 @@ class AsyncServiceSetting:
         service_data_dir: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Изменяет настройку службы.
 
@@ -145,6 +169,8 @@ class AsyncServiceSetting:
             service_data_dir: Новый каталог данных службы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -160,6 +186,8 @@ class AsyncServiceSetting:
                 Arg(server, "--server={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("update"),
                 Arg(setting, "--setting={}"),
                 Arg(service_data_dir, "--service-data-dir={}"),
@@ -174,6 +202,9 @@ class AsyncServiceSetting:
         service_name: str | None = None,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> list[RacRecord]:
         """Возвращает каталоги данных служб, которые нужно перенести.
 
@@ -185,6 +216,8 @@ class AsyncServiceSetting:
             service_name: Имя службы; если не указано — по всем службам сервера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             list[dict[str, str | int]]: записи RAC. Пустой список, если RAC ничего не вернул.
@@ -200,6 +233,8 @@ class AsyncServiceSetting:
                 Arg(server, "--server={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("get-service-data-dirs-for-transfer"),
                 Arg(service_name, "--service-name={}"),
             )
@@ -213,6 +248,9 @@ class AsyncServiceSetting:
         setting: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Удаляет настройку службы.
 
@@ -222,6 +260,8 @@ class AsyncServiceSetting:
             setting: Идентификатор настройки службы.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -237,6 +277,8 @@ class AsyncServiceSetting:
                 Arg(server, "--server={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("remove"),
                 Arg(setting, "--setting={}"),
             )
@@ -249,6 +291,9 @@ class AsyncServiceSetting:
         server: str,
         cluster_user: str | None = None,
         cluster_pwd: str | None = None,
+        *,
+        cluster_key: str | None = None,
+        cluster_key_pwd: str | None = None,
     ) -> None:
         """Применяет настройки служб на рабочем сервере.
 
@@ -257,6 +302,8 @@ class AsyncServiceSetting:
             server: Идентификатор (UUID) рабочего сервера.
             cluster_user: Имя администратора кластера.
             cluster_pwd: Пароль администратора кластера.
+            cluster_key: Путь к приватному ключу администратора кластера.
+            cluster_key_pwd: Пароль приватного ключа администратора кластера.
 
         Returns:
             None
@@ -272,6 +319,8 @@ class AsyncServiceSetting:
                 Arg(server, "--server={}"),
                 Arg(cluster_user, "--cluster-user={}"),
                 Arg(cluster_pwd, "--cluster-pwd={}"),
+                Arg(cluster_key, "--cluster-key={}"),
+                Arg(cluster_key_pwd, "--cluster-key-pwd={}"),
                 Arg("apply"),
             )
         )

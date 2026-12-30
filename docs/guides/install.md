@@ -174,6 +174,52 @@ async def check(client):
         return await rc.AsyncCluster.list(session)
 ```
 
+### Покрытие команд и параметров
+
+Для обеих веток API проверено формирование всех административных команд и
+именованных ключей из справки пяти сборок. Один и тот же ключ у разных
+команд считается отдельно. Общие `--help` и `--version` не входят в подсчёт.
+
+| Сборка | Команд | Пар «команда и ключ» |
+| --- | ---: | ---: |
+| 8.3.24.1819 | 75/75 | 492/492 |
+| 8.3.25.1633 | 75/75 | 496/496 |
+| 8.3.27.1936 и 8.3.27.2214 | 90/90 | 602/602 в каждой |
+| 8.3.27.2490 | 90/90 | 780/780 |
+
+Новые аргументы передаются по имени. Если их опустить, состав команды
+останется прежним. Перед использованием возможностей отдельной сборки
+проверьте их через `client.supports()` или включите `compatibility="strict"`.
+
+| Метод | Новые аргументы или назначение |
+| --- | --- |
+| `Process.turn_off` | Выключает рабочий процесс по UUID кластера и процесса. |
+| `Cluster.insert`, `Cluster.update` | `restart_schedule` задаёт расписание перезапуска. |
+| `Server.insert`, `Server.update` | `speech_to_text_model_directory` доступен в проверенных 8.3.24 и 8.3.25. |
+| `Rule.apply` | `full=True` явно передаёт `--full`. Вместе с `partial=True` вызывает `ValueError`. |
+| `Agent.version`, `Cluster.Admin.register` | `agent_user` и `agent_pwd`. Для регистрации администратора кластера эти два параметра отсутствуют в справке 8.3.27.2490. |
+| `Agent.Admin.register`, `Cluster.Admin.register` | `public_key`, `password_auth_from_localhost_only` и способ входа `public-key` в 8.3.27.2490. |
+
+В 8.3.27.2490 методы с авторизацией администратора кластера принимают
+`cluster_key` и `cluster_key_pwd`. Для администратора агента используются
+`agent_key` и `agent_key_pwd`. Первый аргумент каждой пары задаёт путь
+к приватному ключу, второй — пароль к нему. Пароли маскируются в диагностике
+библиотеки, но передаются процессу RAC в командной строке.
+
+```python
+import os
+import raclib as rc
+
+client = rc.Client("rac")
+session = rc.Session(client, timeout=15, compatibility="strict")
+if client.supports("agent", "version", "--agent-key", "--agent-key-pwd"):
+    print(rc.Agent.version(
+        session,
+        agent_key=os.environ["RAC_AGENT_KEY_PATH"],
+        agent_key_pwd=os.environ["RAC_AGENT_KEY_PWD"],
+    ))
+```
+
 ## Отладка
 
 ```python
