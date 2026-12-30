@@ -13,6 +13,7 @@ from __future__ import annotations
 import unittest
 from dataclasses import dataclass
 
+from raclib import records
 from raclib._shared import (
     RawOutput,
     dict_entry_count,
@@ -92,6 +93,35 @@ class RawOutputSemanticsTestCase(unittest.TestCase):
         record = to_record(CLUSTER_INFO)
         self.assertIsInstance(record["port"], int)
         self.assertEqual(record["port"], 1541)
+
+    def test_quoted_numbers_are_opt_in(self) -> None:
+        raw = 'name : "00123"\nport : 1541'
+        self.assertEqual(RawOutput(raw).to_dict()["name"], 123)
+        output = RawOutput(raw, preserve_quoted_numbers=True)
+        self.assertEqual(output.to_list(), [{"name": "00123", "port": 1541}])
+        self.assertEqual(output.to_dict(), output.to_list()[0])
+
+    def test_numeric_first_line_keeps_continuation(self) -> None:
+        for start in ['"00123', '00123']:
+            self.assertEqual(to_record(f'descr : {start}\n- текст-"')["descr"],
+                             "00123 текст-")
+
+    def test_record_boundaries(self) -> None:
+        for newline, _ in LINE_ENDINGS:
+            data = newline.join(["name : A", "  ", "", "id : 2", "name : B", "name : C"])
+            self.assertEqual(to_records(data), [
+                {"name": "A"}, {"id": 2, "name": "B"}, {"name": "C"}
+            ])
+
+    def test_record_guards(self) -> None:
+        self.assertTrue(records.is_cluster(to_record(CLUSTER_INFO)))
+        self.assertFalse(records.is_cluster(to_record(CLUSTER_INFO.replace("1541", "abc"))))
+        self.assertTrue(records.is_infobase({"infobase": "abc", "name": "Test"}))
+        self.assertFalse(records.is_infobase({"infobase": "abc", "name": 123}))
+        self.assertTrue(records.is_user_session(
+            to_record("session : abc\nuser-name : Ivan\napp-id : CLI")
+        ))
+        self.assertFalse(records.is_user_session({}))
 
     def test_quoted_values_lose_quotes(self) -> None:
         self.assertEqual(to_record(CLUSTER_INFO)["name"], "Production")

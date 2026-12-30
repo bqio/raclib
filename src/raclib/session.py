@@ -17,6 +17,7 @@ from ._shared import (
     RACNotFoundError,
     RACTimeoutError,
     RawOutput,
+    _debug,
     resolve_encoding,
     validate_rac_path,
 )
@@ -36,8 +37,9 @@ class Session:
         недоступный кластер подвесит вызывающий поток навсегда.
     :param encoding: кодировка вывода RAC. По умолчанию подбирается по
         платформе (``cp866`` на Windows, ``utf-8`` в остальных случаях).
-    :param new_window: не показывать окно консоли при запуске RAC на Windows.
-    :param debug: печатать argv и вывод RAC.
+    :param new_window: показывать окно консоли при запуске RAC на Windows.
+    :param debug: журналировать аргументы и вывод RAC с маскировкой паролей.
+    :param preserve_quoted_numbers: сохранять числа в кавычках как строки.
     """
 
     def __init__(
@@ -49,6 +51,8 @@ class Session:
         encoding: str | None = None,
         new_window: bool = False,
         debug: bool = False,
+        *,
+        preserve_quoted_numbers: bool = False,
     ):
         self.client = client
         self.host = host
@@ -57,6 +61,7 @@ class Session:
         self.encoding = resolve_encoding(encoding)
         self.new_window = new_window
         self.debug = debug
+        self.preserve_quoted_numbers = preserve_quoted_numbers
 
     def exec(self, command: Command | str) -> RawOutput:
         """Выполняет команду RAC и возвращает её вывод.
@@ -65,7 +70,8 @@ class Session:
         :raises RACTimeoutError: RAC не ответил за ``self.timeout`` секунд.
         :raises raclib.errors.UnknownError: RAC вернул незнакомую ошибку.
         """
-        return RawOutput(self._execute(command).stdout)
+        result = self._execute(command)
+        return RawOutput(result.stdout, preserve_quoted_numbers=self.preserve_quoted_numbers)
 
     def call(self, command: Command | str) -> None:
         """Выполняет команду, отбрасывая вывод."""
@@ -75,7 +81,7 @@ class Session:
         validate_rac_path(self.client.rac_path)
         args = [f"{self.host}:{self.port}", *_command_args(command)]
         if self.debug:
-            print("[DEBUG]", args)
+            _debug(args)
         try:
             result = run_rac(
                 self.client.rac_path,
@@ -96,10 +102,10 @@ class Session:
             ) from exc
         if result.returncode != 0:
             if self.debug:
-                print("[DEBUG]", result.stderr)
+                _debug(args, result.stderr)
             raise errors.handler(result.stderr) from None
         if self.debug:
-            print(result.stdout)
+            _debug(args, result.stdout)
         return result
 
 

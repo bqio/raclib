@@ -350,19 +350,82 @@ class RealSubprocessTestCase(unittest.TestCase):
         self.assertIn("0.3", str(context.exception))
 
 
+class SessionOptionsTestCase(unittest.IsolatedAsyncioTestCase):
+    async def test_both_sessions_mask_secrets_without_changing_arguments(self) -> None:
+        flags = ["agent-pwd", "cluster-pwd", "infobase-pwd", "db-pwd", "pwd", "permission-code"]
+        command = Command(*(Arg(f"private {i}=x", f"--{flag}={{}}") for i, flag in enumerate(flags)))
+        result = CommandResult(0, 'name : "00123"\ndescr : private 0=x\npwd : hidden', "")
+        client = raclib.Client(sys.executable)
+        with (
+            patch("raclib.session.run_rac", return_value=result) as sync,
+            patch("raclib.asynchronous.session.run_rac_async", return_value=result) as deferred,
+            self.assertLogs("raclib", level="DEBUG") as logs,
+        ):
+            first = Session(client, debug=True, preserve_quoted_numbers=True).exec(command)
+            second = await AsyncSession(client, debug=True, preserve_quoted_numbers=True).exec(command)
+        self.assertEqual(first.to_dict()["name"], "00123")
+        self.assertEqual(second.to_dict(), first.to_dict())
+        self.assertEqual(first.to_dict()["descr"], "private 0=x")
+        for call in (sync, deferred):
+            self.assertIn("--db-pwd=private 3=x", call.call_args.args[1])
+        messages = "\n".join(logs.output)
+        self.assertNotIn("private", messages)
+        self.assertNotIn("hidden", messages)
+        for flag in flags:
+            self.assertEqual(messages.count(f"--{flag}=***"), 2)
+
+    async def test_debug_error_console(self) -> None:
+        result = CommandResult(1, "", "failure: verysecret")
+        with (
+            patch("raclib.session.run_rac", return_value=result),
+            patch("raclib._shared._LOGGER.isEnabledFor", return_value=False),
+            patch("builtins.print") as console,
+            self.assertRaises(errors.UnknownError),
+        ):
+            Session(raclib.Client(sys.executable), debug=True).call(
+                Command(Arg("--pwd"), Arg("verysecret"))
+            )
+        self.assertNotIn("verysecret", str(console.call_args_list))
+        self.assertIn("failure", str(console.call_args_list))
+
+
 class RealSubprocessAsyncTestCase(unittest.IsolatedAsyncioTestCase):
     """Сквозная проверка асинхронного транспорта на настоящем процессе.
 
-    На Windows ``asyncio`` создаёт каналы через именованные pipe-объекты, а
-    ограниченные среды (в том числе песочница DSH) запрещают их открытие. Это
-    ограничение окружения, а не библиотеки, поэтому такие тесты там
-    пропускаются; на Linux и macOS они выполняются.
+    На Windows проверяем доступность каналов в текущем окружении.
     """
 
-    @unittest.skipIf(
-        sys.platform == "win32",
-        "asyncio на Windows требует именованных каналов, которые запрещены в ограниченной среде",
-    )
+    async def asyncSetUp(self) -> None:
+        if sys.platform == "win32":
+            try:
+                probe = await asyncio.create_subprocess_exec(
+                    sys.executable, "-c", "pass", stdout=asyncio.subprocess.PIPE
+                )
+            except PermissionError as exc:
+                self.skipTest(f"Windows запретила запуск с каналом stdout: {exc}")
+            await probe.communicate()
+
+    async def test_cancel_reaps_child(self) -> None:
+        started = asyncio.Event()
+        spawn = asyncio.create_subprocess_exec
+
+        async def capture(*args, **kwargs):
+            nonlocal child
+            child = await spawn(*args, **kwargs)
+            started.set()
+            return child
+
+        child = None
+        with patch("asyncio.create_subprocess_exec", side_effect=capture):
+            task = asyncio.create_task(
+                run_rac_async(sys.executable, ["-c", "import time; time.sleep(30)"])
+            )
+            await asyncio.wait_for(started.wait(), 5)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await asyncio.wait_for(task, 5)
+            self.assertIsNotNone(child.returncode)
+
     async def test_decodes_utf8_output_of_real_process(self) -> None:
         result = await run_rac_async(
             sys.executable,
@@ -372,10 +435,6 @@ class RealSubprocessAsyncTestCase(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.returncode, 0)
         self.assertEqual(RawOutput(result.stdout).to_dict()["port"], 1541)
 
-    @unittest.skipIf(
-        sys.platform == "win32",
-        "asyncio на Windows требует именованных каналов, которые запрещены в ограниченной среде",
-    )
     async def test_non_zero_returncode_is_reported(self) -> None:
         code = (
             "import sys\n"
@@ -386,10 +445,6 @@ class RealSubprocessAsyncTestCase(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIsInstance(errors.handler(result.stderr), errors.ClusterNotFoundError)
 
-    @unittest.skipIf(
-        sys.platform == "win32",
-        "asyncio на Windows требует именованных каналов, которые запрещены в ограниченной среде",
-    )
     async def test_timeout_kills_the_process(self) -> None:
         code = "import time; time.sleep(30)"
         with self.assertRaises(asyncio.TimeoutError):

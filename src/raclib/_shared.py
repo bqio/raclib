@@ -7,11 +7,11 @@
 
 from __future__ import annotations
 
+import logging
 import re
 import shutil
 import stat
 import sys
-from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TypeVar
@@ -164,88 +164,113 @@ def _unescape(value: str) -> str:
     return value
 
 
-def _parse_value(raw: str) -> str | int:
-    """Снимает кавычки, разворачивает escape-последовательности, приводит тип."""
-    value = _unescape(raw.strip())
-    if value.startswith('"') or value.endswith('"'):
-        value = value.strip('"')
-    if value.isdecimal():
+_LOGGER = logging.getLogger("raclib")
+_SECRET = re.compile(r"(?i)(?:^|[-_])(?:pwd|password|permission[-_]code|token|secret)$")
+
+
+def _debug(args: list[str], output: str | None = None) -> None:
+    """Маскирует параметры до отправки в logging или на консоль."""
+    safe = []
+    secrets = []
+    hide_next = False
+    for arg in args:
+        key, sep, value = arg.partition("=")
+        if hide_next:
+            secrets.append(arg)
+            safe.append("***")
+            hide_next = False
+        elif _SECRET.search(key) and key.startswith("--") and " " not in key:
+            hide_next = not sep
+            secrets.append(value)
+            safe.append(key + "=***" if sep else key)
+        elif re.search(r"(?i)--[\w-]*(?:pwd|password|permission-code|token|secret)\b", arg):
+            # Произвольная строка команды может содержать несколько параметров.
+            safe.append("***")
+            if output is not None:
+                output = "***"
+        else:
+            safe.append(arg)
+    if output is None:
+        message = str(safe)
+    else:
+        message = output
+        for secret in sorted(filter(None, secrets), key=len, reverse=True):
+            message = message.replace(secret, "***")
+        message = re.sub(
+            r"(?im)(?<!\w)((?:[\w-]+[-_])?(?:pwd|password|permission[-_]code|token|secret)\s*[:=]).*",
+            r"\1***", message,
+        )
+    if _LOGGER.isEnabledFor(logging.DEBUG) and _LOGGER.hasHandlers():
+        _LOGGER.debug("%s", message)
+    else:
+        print("[DEBUG]", message)
+
+
+def _parse_value(raw: str, preserve_quoted_numbers: bool) -> str | int:
+    """Приводит тип только после сборки всех строк значения."""
+    raw = raw.strip()
+    quoted = raw.startswith('"')
+    value = _unescape(raw).removeprefix('"').removesuffix('"')
+    if value.isdecimal() and not (quoted and preserve_quoted_numbers):
         return int(value)
     return value
 
 
-def _iter_lines(output: str) -> Iterator[str]:
-    """Строки вывода без разделителей строк.
-
-    ``str.splitlines()`` корректно обрабатывает и LF, и CRLF, и CR, и не
-    оставляет ``\\r`` в конце строки. Именно из-за ``output.split("\\n")``
-    прежний разбор ломался на Windows, склеивая все записи в одну.
-    """
-    return (line for line in output.splitlines() if line.strip(" \t\r") != "")
-
-
-def to_records(output: str) -> list[dict[str, str | int]]:
-    """Разбирает вывод RAC в список записей.
-
-    Границы записей определяются по повтору ключа, а не по пустым строкам и не
-    по количеству свойств. Такой разбор не зависит от:
-
-    * переводов строк (LF/CRLF/CR);
-    * наличия пустой строки после последней записи;
-    * различий в наборе свойств между записями разных версий 1С.
-
-    Многострочные значения RAC продолжает строками, начинающимися с ``-``.
-    Такие строки дописываются в значение предыдущего ключа.
-
-    :param output: текст, полученный от RAC.
-    :returns: список записей; ключи переведены на ``_`` вместо ``-``.
-    """
-    records: list[dict[str, str | int]] = []
-    current: dict[str, str | int] = {}
+def to_records(output: str, *, preserve_quoted_numbers: bool = False) -> list[RacRecord]:
+    """Разделяет записи по пустым строкам или по повтору ключа без разделителя."""
+    records: list[RacRecord] = []
+    current: dict[str, str] = {}
     last_key: str | None = None
 
-    for line in _iter_lines(output):
-        if line.lstrip().startswith(LINE_CONTINUATION_PREFIX):
-            if last_key is not None and isinstance(current.get(last_key), str):
-                continuation = line.strip().strip(LINE_CONTINUATION_PREFIX).strip()
-                current[last_key] = (
-                    f"{str(current[last_key]).rstrip('"')} {continuation.strip('"')}"
-                ).strip()
-            continue
+    def flush() -> None:
+        if current:
+            records.append({
+                key: _parse_value(value, preserve_quoted_numbers)
+                for key, value in current.items()
+            })
+            current.clear()
 
+    for line in output.splitlines():
+        if not line.strip():
+            flush()
+            last_key = None
+            continue
+        if line.lstrip().startswith(LINE_CONTINUATION_PREFIX):
+            if last_key is not None:
+                continuation = line.lstrip()[1:].strip()
+                previous = current[last_key].removesuffix('"')
+                current[last_key] = previous + " " + continuation.removeprefix('"')
+            continue
         match = re.match(LIST_DICT_REGEX, line)
         if match is None:
             continue
-
         key = match.group(1).replace("-", "_")
         if key in current:
-            records.append(current)
-            current = {}
-        current[key] = _parse_value(match.group(2))
+            flush()
+        current[key] = match.group(2).strip()
         last_key = key
-
-    if current:
-        records.append(current)
+    flush()
     return records
 
 
-def to_record(output: str) -> dict[str, str | int]:
+def to_record(output: str, *, preserve_quoted_numbers: bool = False) -> RacRecord:
     """Разбирает вывод RAC в одну запись (последнюю, как и раньше)."""
-    records = to_records(output)
+    records = to_records(output, preserve_quoted_numbers=preserve_quoted_numbers)
     return records[-1] if records else {}
 
 
 class RawOutput:
-    """Результат выполнения команды RAC с методами разбора."""
+    """Результат RAC. preserve_quoted_numbers сохраняет числа в кавычках как строки."""
 
-    def __init__(self, output: str) -> None:
+    def __init__(self, output: str, *, preserve_quoted_numbers: bool = False) -> None:
         self.output = output
+        self.preserve_quoted_numbers = preserve_quoted_numbers
 
     def to_str(self) -> str:
         return self.output.strip()
 
     def to_dict(self) -> dict[str, str | int]:
-        return to_record(self.output)
+        return to_record(self.output, preserve_quoted_numbers=self.preserve_quoted_numbers)
 
     def to_dataclass(self, dc: type[T]) -> T:
         return dc(**self.to_dict())
@@ -254,7 +279,7 @@ class RawOutput:
         return [dc(**entry) for entry in self.to_list()]
 
     def to_list(self) -> list[dict[str, str | int]]:
-        return to_records(self.output)
+        return to_records(self.output, preserve_quoted_numbers=self.preserve_quoted_numbers)
 
 
 class Client:

@@ -14,6 +14,7 @@ from .._shared import (
     CommandResult,
     RACInvocationError,
     RawOutput,
+    _debug,
     resolve_encoding,
     validate_rac_path,
 )
@@ -41,6 +42,8 @@ class AsyncSession:
         encoding: str | None = None,
         max_concurrency: int | None = None,
         debug: bool = False,
+        *,
+        preserve_quoted_numbers: bool = False,
     ):
         """Создаёт сессию; параметры совпадают с синхронной веткой."""
         self.client = client
@@ -50,13 +53,15 @@ class AsyncSession:
         self.encoding = resolve_encoding(encoding)
         self.max_concurrency = max_concurrency
         self.debug = debug
+        self.preserve_quoted_numbers = preserve_quoted_numbers
         self._semaphore: asyncio.Semaphore | None = (
             asyncio.Semaphore(max_concurrency) if max_concurrency else None
         )
 
     async def async_exec(self, command: Command | str) -> RawOutput:
         """Выполняет команду RAC и возвращает её вывод."""
-        return RawOutput((await self._execute(command)).stdout)
+        result = await self._execute(command)
+        return RawOutput(result.stdout, preserve_quoted_numbers=self.preserve_quoted_numbers)
 
     async def async_call(self, command: Command | str) -> None:
         """Выполняет команду, отбрасывая вывод."""
@@ -71,7 +76,7 @@ class AsyncSession:
         validate_rac_path(self.client.rac_path)
         args = [f"{self.host}:{self.port}", *_command_args(command)]
         if self.debug:
-            print("[DEBUG]", args)
+            _debug(args)
         try:
             if self._semaphore is None:
                 result = await self._invoke(args)
@@ -93,10 +98,10 @@ class AsyncSession:
             ) from exc
         if result.returncode != 0:
             if self.debug:
-                print("[DEBUG]", result.stderr)
+                _debug(args, result.stderr)
             raise errors.handler(result.stderr) from None
         if self.debug:
-            print(result.stdout)
+            _debug(args, result.stdout)
         return result
 
     async def _invoke(self, args: list[str]) -> CommandResult:

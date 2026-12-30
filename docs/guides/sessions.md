@@ -12,7 +12,7 @@ session = rc.Session(rc.Client("/opt/1cv8/x86_64/8.3.24.1548/rac"), timeout=30)
 cluster = rc.Cluster.list(session)[0]["cluster"]
 
 for user_session in rc.UserSession.list(session, cluster):
-    print(user_session["session"], user_session["user-name"], user_session["app-id"])
+    print(user_session["session"], user_session["user_name"], user_session["app_id"])
 ```
 
 Список можно сузить до одной базы:
@@ -25,7 +25,7 @@ rc.UserSession.list(session, cluster, infobase=infobase_id)
 
 ```python
 info = rc.UserSession.info(session, cluster, user_session_id, licenses=True)
-print(info["user-name"], info["host"], info["licenses"])
+print(info["user_name"], info["host"], info["licenses"])
 ```
 
 Флаг `licenses=True` добавляет в вывод сведения о занятых лицензиях. Он есть у
@@ -81,7 +81,7 @@ rc.Connection.list(session, cluster, infobase=infobase_id)
 
 # Сведения об одном соединении
 info = rc.Connection.info(session, cluster, connection_id)
-print(info["infobase"], info["user-name"], info["application"])
+print(info["infobase"], info["user_name"], info["application"])
 ```
 
 ### Разорвать соединение

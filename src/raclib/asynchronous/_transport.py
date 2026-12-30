@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import asyncio
+from contextlib import suppress
 from pathlib import Path
 
 from .._shared import CommandResult, decode_stream
@@ -36,11 +37,16 @@ async def run_rac_async(
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
     )
+    # Не отменяем чтение каналов вместе с вызывающей задачей. Если буфер
+    # заполнен, wait() без дочитывания pipe может зависнуть даже после kill().
+    communication = asyncio.create_task(process.communicate())
     try:
-        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=timeout)
-    except TimeoutError:
-        process.kill()
-        await process.wait()
+        stdout, stderr = await asyncio.wait_for(asyncio.shield(communication), timeout)
+    except (TimeoutError, asyncio.CancelledError):
+        if process.returncode is None:
+            with suppress(ProcessLookupError):
+                process.kill()
+        await communication
         raise
     return CommandResult(
         returncode=process.returncode or 0,

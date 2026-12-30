@@ -311,6 +311,7 @@ def transform_session_module(source: str) -> str:
         "    CommandResult,\n"
         "    RACInvocationError,\n"
         "    RawOutput,\n"
+        "    _debug,\n"
         "    resolve_encoding,\n"
         "    validate_rac_path,\n"
         ")\n"
@@ -338,6 +339,8 @@ def transform_session_module(source: str) -> str:
         "        encoding: str | None = None,\n"
         "        max_concurrency: int | None = None,\n"
         "        debug: bool = False,\n"
+        "        *,\n"
+        "        preserve_quoted_numbers: bool = False,\n"
         "    ):\n"
         '        """Создаёт сессию; параметры совпадают с синхронной веткой."""\n'
         "        self.client = client\n"
@@ -347,13 +350,15 @@ def transform_session_module(source: str) -> str:
         "        self.encoding = resolve_encoding(encoding)\n"
         "        self.max_concurrency = max_concurrency\n"
         "        self.debug = debug\n"
+        "        self.preserve_quoted_numbers = preserve_quoted_numbers\n"
         "        self._semaphore: asyncio.Semaphore | None = (\n"
         "            asyncio.Semaphore(max_concurrency) if max_concurrency else None\n"
         "        )\n"
         "\n"
         "    async def async_exec(self, command: Command | str) -> RawOutput:\n"
         '        """Выполняет команду RAC и возвращает её вывод."""\n'
-        "        return RawOutput((await self._execute(command)).stdout)\n"
+        "        result = await self._execute(command)\n"
+        "        return RawOutput(result.stdout, preserve_quoted_numbers=self.preserve_quoted_numbers)\n"
         "\n"
         "    async def async_call(self, command: Command | str) -> None:\n"
         '        """Выполняет команду, отбрасывая вывод."""\n'
@@ -368,7 +373,7 @@ def transform_session_module(source: str) -> str:
         "        validate_rac_path(self.client.rac_path)\n"
         '        args = [f"{self.host}:{self.port}", *_command_args(command)]\n'
         "        if self.debug:\n"
-        '            print("[DEBUG]", args)\n'
+        '            _debug(args)\n'
         "        try:\n"
         "            if self._semaphore is None:\n"
         "                result = await self._invoke(args)\n"
@@ -390,10 +395,10 @@ def transform_session_module(source: str) -> str:
         "            ) from exc\n"
         "        if result.returncode != 0:\n"
         "            if self.debug:\n"
-        '                print("[DEBUG]", result.stderr)\n'
+        '                _debug(args, result.stderr)\n'
         "            raise errors.handler(result.stderr) from None\n"
         "        if self.debug:\n"
-        "            print(result.stdout)\n"
+        "            _debug(args, result.stdout)\n"
         "        return result\n"
         "\n"
         "    async def _invoke(self, args: list[str]) -> CommandResult:\n"

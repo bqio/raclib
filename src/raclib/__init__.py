@@ -1,4 +1,4 @@
-from . import errors
+from . import errors, records
 from .asynchronous.client import AsyncClient
 from .asynchronous.cmd.agent import AsyncAgent
 from .asynchronous.cmd.bindatastorage import AsyncBinaryDataStorage
@@ -78,6 +78,7 @@ __all__ = [
     "AsyncServiceSetting",
     "BinaryDataStorage",
     "AsyncBinaryDataStorage",
+    "records",
     "errors",
     "command",
 ]
