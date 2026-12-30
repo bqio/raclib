@@ -131,8 +131,8 @@ Pages при пуше в `main`.
 
 ## Выпуск релиза
 
-1. Обновить `version` в `pyproject.toml`.
-2. Обновить раздел с изменениями, если он есть.
+1. Обновить `version` в `pyproject.toml` и `__version__` в `src/raclib/__init__.py`.
+2. Обновить `CHANGELOG.md`, собрать пакет и проверить его через `python tools/check_wheel.py`.
 3. Поставить тег `vX.Y.Z` и запушить его:
 
 ```bash

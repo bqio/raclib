@@ -38,7 +38,10 @@ from .cmd.session import UserSession
 from .errors import RACNotFoundError, RACTimeoutError
 from .session import RawOutput, Session
 
+__version__ = "1.3.0"
+
 __all__ = [
+    "__version__",
     "Client",
     "AsyncClient",
     "Session",

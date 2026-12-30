@@ -34,6 +34,8 @@ if hasattr(sys.stdout, "reconfigure"):
 #: аннотации не видны mypy у потребителей, а без ``_shared`` пакет не импортируется.
 REQUIRED_FILES = (
     "raclib/__init__.py",
+    "raclib/_compat.py",
+    "raclib/records.py",
     "raclib/_shared.py",
     "raclib/_transport.py",
     "raclib/py.typed",
@@ -87,6 +89,7 @@ def check_import(wheel: Path) -> int:
     одинаково на всех платформах.
     """
     import importlib
+    import tomllib
 
     with tempfile.TemporaryDirectory() as directory:
         target = Path(directory) / "wheel"
@@ -111,6 +114,11 @@ def check_import(wheel: Path) -> int:
             sys.path.remove(str(target))
 
         root = Path(raclib.__file__).resolve().parent
+        config = Path(__file__).resolve().parents[1] / "pyproject.toml"
+        version = tomllib.loads(config.read_text(encoding="utf-8"))["project"]["version"]
+        if raclib.__version__ != version or not (target / f"raclib-{version}.dist-info").is_dir():
+            print(f"Версия пакета в колесе не совпадает с {version}", file=sys.stderr)
+            return 1
         expected = target.resolve() / "raclib"
         if root != expected:
             print(

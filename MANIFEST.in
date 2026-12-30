@@ -1,0 +1,5 @@
+include CHANGELOG.md mkdocs.yml .gitignore
+include docs/requirements.txt
+recursive-include docs *.md
+include tools/*.py
+include tests/__init__.py tests/fixtures/rac-options.json
