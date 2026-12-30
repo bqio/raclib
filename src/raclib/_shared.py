@@ -7,6 +7,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import re
 import shutil
@@ -287,6 +288,27 @@ class Client:
 
     def __init__(self, rac_path: Path | str):
         self.rac_path = Path(rac_path).expanduser()
+
+    @property
+    def version(self) -> str:
+        """Полный номер сборки локальной утилиты из rac --version."""
+        from ._compat import _probe, _version
+
+        return _version(_probe(self.rac_path))
+
+    def supports(self, *parts: str) -> bool:
+        """Проверяет режим, команду или её ключи, например supports("cluster", "list")."""
+        from ._compat import _probe
+
+        return _probe(self.rac_path).supports(parts)
+
+    async def async_version(self) -> str:
+        """Получает версию локального RAC без блокировки цикла событий."""
+        return await asyncio.to_thread(lambda: self.version)
+
+    async def async_supports(self, *parts: str) -> bool:
+        """Проверяет поддержку команды без блокировки цикла событий."""
+        return await asyncio.to_thread(self.supports, *parts)
 
 
 class RACNotFoundError(FileNotFoundError):

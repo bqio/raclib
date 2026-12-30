@@ -51,6 +51,7 @@ session = rc.Session(client, host="cluster.example.com", port=1545, timeout=30)
 | `timeout` | предел ожидания ответа в секундах | `None` (бесконечно) |
 | `encoding` | кодировка вывода `rac` | по платформе |
 | `new_window` | показывать окно консоли (Windows) | `False` |
+| `compatibility` | проверка по локальной справке RAC | `"off"` |
 | `debug` | выводить диагностику с маскировкой паролей | `False` |
 | `preserve_quoted_numbers` | оставлять числа в кавычках строками | `False` |
 
@@ -92,6 +93,86 @@ print(rc.Cluster.list(session))
 `Client`: можно собрать конфигурацию заранее, даже если каталог с 1С появится
 позже. Если файл не найден, не исполняем или указывает на каталог — поднимается
 `raclib.errors.RACNotFoundError`, и процесс не запускается.
+
+## Совместимость с установленным RAC
+
+`Client.version` возвращает строку с полной версией локальной утилиты.
+`Client.supports()` читает её справку без подключения к RAS. Передавайте
+каждое слово команды и каждое имя параметра отдельным аргументом.
+
+```python
+import raclib as rc
+
+client = rc.Client("rac")  # или полный путь к конкретной сборке
+print(client.version)
+print(client.supports("service-setting"))
+print(client.supports("process", "turn-off"))
+print(client.supports("cluster", "insert", "--ping-period", "--ping-timeout"))
+print(client.supports("agent", "admin", "register", "--auth=public-key"))
+```
+
+Отсутствующая возможность даёт `False`. Если справку не удалось прочитать
+или распознать, возникает `rc.errors.HelpError`. При отсутствии файла
+действует обычная ошибка `rc.errors.RACNotFoundError`.
+
+### Проверка перед запуском
+
+```python
+session = rc.Session(client, timeout=15, compatibility="strict")
+try:
+    clusters = rc.Cluster.list(session)
+except rc.errors.CompatibilityError as error:
+    print(error)
+```
+
+| Режим | Поведение |
+| --- | --- |
+| `off` (по умолчанию) | Выполняет команду без чтения справки. |
+| `warn` | При несовместимости или ошибке чтения справки выдаёт `rc.errors.CompatibilityWarning` и передаёт исходные аргументы. |
+| `strict` | До запуска административной команды вызывает `UnsupportedCommandError`, `UnsupportedParameterError` или `HelpError`. Все три наследуют `rc.errors.CompatibilityError`. |
+
+Проверяются имена команд и переданных параметров с учётом вложенности,
+явные отметки обязательности ключей и наличие `public-key` у `--auth`.
+Проверка не охватывает все допустимые значения, сочетания параметров,
+права и версию удалённого сервера.
+Библиотека не удаляет параметры. Строковые команды проверяются отдельно
+от передачи в RAC, которая сохраняет прежний формат одного аргумента.
+Для команд с параметрами используйте методы библиотеки.
+
+На 8.3.24.1819 и 8.3.25.1633 у `Cluster.insert` три прежних значения
+по умолчанию формируют ключи, которых нет в справке. В строгом режиме
+передайте `allow_access_right_audit_events_recording=None`,
+`ping_period=None` и `ping_timeout=None`, чтобы явно опустить их.
+Для выбора ИБ в `Infobase.info` на этих сборках нужен UUID.
+
+### Результаты проверки справки Windows
+
+| Сборка | Команд | Уникальных ключей без общих | Особенности |
+| --- | ---: | ---: | --- |
+| 8.3.24.1819 | 75 | 121 | Нет `service-setting` и `binary-data-storage`. |
+| 8.3.25.1633 | 75 | 125 | Добавлены параметры `infobase update` и `server insert`. |
+| 8.3.27.1936 и 8.3.27.2214 | 90 | 135 | Одинаковая справка, есть `process turn-off`. |
+| 8.3.27.2490 | 90 | 141 | Добавлена авторизация открытым ключом. |
+
+Таблица описывает локальный интерфейс RAC. Наличие команды в справке
+не гарантирует наличия Python-метода или успешного выполнения на сервере.
+При проверке используется установленная утилита, таблица не нужна.
+
+Справка загружается по мере обращения к режимам. Успешные ответы
+кешируются в памяти процесса с учётом пути, размера и времени изменения
+файла, кодировки и таймаута. Для каждого запроса справки действует предел
+30 секунд или меньший таймаут сессии. Прямые запросы клиента используют
+кодировку по умолчанию для платформы.
+
+Для работы в цикле событий доступны асинхронные варианты.
+
+```python
+async def check(client):
+    print(await client.async_version())
+    if await client.async_supports("cluster", "list"):
+        session = rc.AsyncSession(client, timeout=15, compatibility="strict")
+        return await rc.AsyncCluster.list(session)
+```
 
 ## Отладка
 

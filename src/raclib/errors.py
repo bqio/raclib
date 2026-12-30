@@ -13,6 +13,11 @@ import re
 from ._shared import RACInvocationError, RACNotFoundError, RACTimeoutError
 
 __all__ = [
+    "CompatibilityError",
+    "CompatibilityWarning",
+    "HelpError",
+    "UnsupportedCommandError",
+    "UnsupportedParameterError",
     "handler",
     "errors",
     "UnknownError",
@@ -20,6 +25,26 @@ __all__ = [
     "RACInvocationError",
     "RACTimeoutError",
 ]
+
+
+class CompatibilityError(Exception):
+    """Проверка команды по локальной справке RAC не прошла."""
+
+
+class HelpError(CompatibilityError):
+    """Не удалось получить или разобрать справку установленного RAC."""
+
+
+class UnsupportedCommandError(CompatibilityError):
+    """Команда отсутствует в справке RAC."""
+
+
+class UnsupportedParameterError(CompatibilityError):
+    """Параметр или способ аутентификации не поддерживается командой."""
+
+
+class CompatibilityWarning(UserWarning):
+    """Проверка совместимости не прошла, но команда будет выполнена."""
 
 
 def _line(stderr: str, index: int) -> str:

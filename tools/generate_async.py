@@ -306,6 +306,7 @@ def transform_session_module(source: str) -> str:
         "import asyncio\n"
         "\n"
         "from .. import errors\n"
+        "from .._compat import Compatibility, _check, _policy\n"
         "from .._shared import (\n"
         "    Client,\n"
         "    CommandResult,\n"
@@ -341,6 +342,7 @@ def transform_session_module(source: str) -> str:
         "        debug: bool = False,\n"
         "        *,\n"
         "        preserve_quoted_numbers: bool = False,\n"
+        '        compatibility: Compatibility = "off",\n'
         "    ):\n"
         '        """Создаёт сессию; параметры совпадают с синхронной веткой."""\n'
         "        self.client = client\n"
@@ -349,6 +351,7 @@ def transform_session_module(source: str) -> str:
         "        self.timeout = timeout\n"
         "        self.encoding = resolve_encoding(encoding)\n"
         "        self.max_concurrency = max_concurrency\n"
+        "        self.compatibility = _policy(compatibility)\n"
         "        self.debug = debug\n"
         "        self.preserve_quoted_numbers = preserve_quoted_numbers\n"
         "        self._semaphore: asyncio.Semaphore | None = (\n"
@@ -402,6 +405,11 @@ def transform_session_module(source: str) -> str:
         "        return result\n"
         "\n"
         "    async def _invoke(self, args: list[str]) -> CommandResult:\n"
+        '        if self.compatibility != "off":\n'
+        "            await asyncio.to_thread(\n"
+        "                _check, self.client.rac_path, args[1:], self.compatibility,\n"
+        "                self.encoding, self.timeout,\n"
+        "            )\n"
         "        return await run_rac_async(\n"
         "            self.client.rac_path,\n"
         "            args,\n"

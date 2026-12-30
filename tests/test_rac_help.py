@@ -15,6 +15,8 @@ from __future__ import annotations
 import importlib.util
 import unittest
 
+from raclib import Client
+
 from . import REPO_ROOT
 
 
@@ -65,6 +67,13 @@ class RacHelpAuditTestCase(unittest.TestCase):
 
         self.assertGreater(checked, 0, "ни один метод не сопоставлен со справкой rac")
         self.assertEqual(problems, [], "Параметры, которых нет в справке rac: " + str(problems))
+
+    def test_client_reads_real_help(self) -> None:
+        client = Client(RAC)
+        self.assertRegex(client.version, r"^\d+\.\d+\.\d+\.\d+$")
+        self.assertTrue(client.supports("cluster", "list"))
+        self.assertTrue(client.supports("infobase", "summary", "info", "--cluster", "--infobase"))
+        self.assertFalse(client.supports("infobase", "drop", "--db-pwd"))
 
     def test_spot_check_known_flags(self) -> None:
         # Контроль самого разбора: два параметра, которые точно есть в справке.

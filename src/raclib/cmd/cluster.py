@@ -188,9 +188,9 @@ class Cluster:
         errors_count_threshold: int | None = None,
         kill_problem_processes: bool = True,
         kill_by_memory_with_dump: bool = False,
-        allow_access_right_audit_events_recording: bool = False,
-        ping_period: int = 0,
-        ping_timeout: int = 0,
+        allow_access_right_audit_events_recording: bool | None = False,
+        ping_period: int | None = 0,
+        ping_timeout: int | None = 0,
         agent_user: str | None = None,
         agent_pwd: str | None = None,
     ) -> str:
@@ -213,8 +213,8 @@ class Cluster:
             kill_problem_processes: Завершать проблемные рабочие процессы автоматически.
             kill_by_memory_with_dump: Завершать процессы при превышении памяти, снимая дамп.
             allow_access_right_audit_events_recording: Разрешить запись событий аудита доступа к данным.
-            ping_period: Период проверки связи с рабочими процессами в секундах; 0 — автоматически.
-            ping_timeout: Таймаут проверки связи с рабочими процессами в секундах; 0 — автоматически.
+            ping_period: Период проверки связи с рабочими процессами в миллисекундах; 0 — автоматически.
+            ping_timeout: Таймаут проверки связи с рабочими процессами в миллисекундах; 0 — автоматически.
             agent_user: Имя администратора агента кластера.
             agent_pwd: Пароль администратора агента кластера.
 
@@ -295,8 +295,8 @@ class Cluster:
             kill_problem_processes: Завершать проблемные рабочие процессы автоматически.
             kill_by_memory_with_dump: Завершать процессы при превышении памяти, снимая дамп.
             allow_access_right_audit_events_recording: Разрешить запись событий аудита доступа к данным.
-            ping_period: Период проверки связи с рабочими процессами в секундах.
-            ping_timeout: Таймаут проверки связи с рабочими процессами в секундах.
+            ping_period: Период проверки связи с рабочими процессами в миллисекундах.
+            ping_timeout: Таймаут проверки связи с рабочими процессами в миллисекундах.
             agent_user: Имя администратора агента кластера.
             agent_pwd: Пароль администратора агента кластера.
 

@@ -28,6 +28,18 @@ session = rc.Session(client, timeout=30)
 print(rc.Cluster.list(session))
 ```
 
+### Совместимость с RAC
+
+```python
+print(client.version)
+print(client.supports("cluster", "insert", "--ping-period"))
+session = rc.Session(client, timeout=30, compatibility="strict")
+```
+
+По умолчанию проверка отключена. Режим `warn` предупреждает о расхождениях
+с локальной справкой, `strict` останавливает вызов до запуска команды.
+[Режимы проверки и проверенные сборки RAC](docs/guides/install.md#совместимость-с-установленным-rac).
+
 ### Кодировка и таймаут
 
 `rac.exe` на Windows печатает в `cp866`, на Linux и macOS — в UTF-8. Библиотека

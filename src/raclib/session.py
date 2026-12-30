@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 from . import errors
+from ._compat import Compatibility, _check, _policy
 from ._shared import (
     Client,
     CommandResult,
@@ -39,6 +40,7 @@ class Session:
         платформе (``cp866`` на Windows, ``utf-8`` в остальных случаях).
     :param new_window: показывать окно консоли при запуске RAC на Windows.
     :param debug: журналировать аргументы и вывод RAC с маскировкой паролей.
+    :param compatibility: проверка по справке RAC (off, warn или strict).
     :param preserve_quoted_numbers: сохранять числа в кавычках как строки.
     """
 
@@ -53,6 +55,7 @@ class Session:
         debug: bool = False,
         *,
         preserve_quoted_numbers: bool = False,
+        compatibility: Compatibility = "off",
     ):
         self.client = client
         self.host = host
@@ -60,6 +63,7 @@ class Session:
         self.timeout = timeout
         self.encoding = resolve_encoding(encoding)
         self.new_window = new_window
+        self.compatibility = _policy(compatibility)
         self.debug = debug
         self.preserve_quoted_numbers = preserve_quoted_numbers
 
@@ -80,6 +84,8 @@ class Session:
     def _execute(self, command: Command | str) -> CommandResult:
         validate_rac_path(self.client.rac_path)
         args = [f"{self.host}:{self.port}", *_command_args(command)]
+        if self.compatibility != "off":
+            _check(self.client.rac_path, args[1:], self.compatibility, self.encoding, self.timeout)
         if self.debug:
             _debug(args)
         try:

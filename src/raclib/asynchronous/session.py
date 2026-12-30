@@ -9,6 +9,7 @@ from __future__ import annotations
 import asyncio
 
 from .. import errors
+from .._compat import Compatibility, _check, _policy
 from .._shared import (
     Client,
     CommandResult,
@@ -44,6 +45,7 @@ class AsyncSession:
         debug: bool = False,
         *,
         preserve_quoted_numbers: bool = False,
+        compatibility: Compatibility = "off",
     ):
         """Создаёт сессию; параметры совпадают с синхронной веткой."""
         self.client = client
@@ -52,6 +54,7 @@ class AsyncSession:
         self.timeout = timeout
         self.encoding = resolve_encoding(encoding)
         self.max_concurrency = max_concurrency
+        self.compatibility = _policy(compatibility)
         self.debug = debug
         self.preserve_quoted_numbers = preserve_quoted_numbers
         self._semaphore: asyncio.Semaphore | None = (
@@ -105,6 +108,11 @@ class AsyncSession:
         return result
 
     async def _invoke(self, args: list[str]) -> CommandResult:
+        if self.compatibility != "off":
+            await asyncio.to_thread(
+                _check, self.client.rac_path, args[1:], self.compatibility,
+                self.encoding, self.timeout,
+            )
         return await run_rac_async(
             self.client.rac_path,
             args,
